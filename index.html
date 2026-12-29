@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F4C5C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="E-LKPD Cerpen" />
+  <title>E-LKPD Cerpen — SMA Fase F (PC &amp; Mobile)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --primary: #0F4C5C;
+      --primary-dark: #0A3743;
+      --accent: #D97706;
+      --tint: #F2F7F8;
+      --text: #1E293B;
+    }
+
+    html {
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text);
+      background-color: #EEF3F5;
+      -webkit-tap-highlight-color: transparent;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    .brand-bg { background-color: var(--primary); }
+    .brand-bg-dark:hover { background-color: var(--primary-dark); }
+    .brand-text { color: var(--primary); }
+    .accent-text { color: var(--accent); }
+    .tint-bg { background-color: var(--tint); }
+
+    /* 16px on mobile prevents iOS/Android auto-zoom; slightly refined on desktop */
+    .f-input {
+      width: 100%;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      font-size: 16px;
+      line-height: 1.45;
+      color: #1E293B;
+      background-color: #FFFFFF;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    @media (min-width: 1024px) {
+      .f-input {
+        font-size: 0.92rem;
+        padding: 0.55rem 0.75rem;
+      }
+    }
+
+    .f-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 76, 92, 0.14);
+    }
+
+    .screen { display: none; }
+    .screen.active {
+      display: block;
+      animation: appIn 0.2s ease-out;
+    }
+
+    @keyframes appIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Desktop Sidebar nav */
+    .snav-btn {
+      color: #475569;
+      transition: all 0.15s ease;
+    }
+    .snav-btn:hover {
+      background-color: #F1F5F9;
+      color: var(--primary);
+    }
+    .snav-btn.active {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(15, 76, 92, 0.2);
+    }
+    .snav-btn.active .snav-sub {
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    /* Mobile Bottom nav */
+    .bnav-btn {
+      min-height: 54px;
+      color: #64748B;
+      transition: color 0.15s ease;
+    }
+    .bnav-btn.active { color: var(--primary); }
+    .bnav-btn.active .nav-pill { background-color: rgba(15, 76, 92, 0.12); }
+
+    .chip-btn.selected {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    .score-btn.selected {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Mobile accordion; always expanded cleanly on desktop */
+    .acc-body { display: none; }
+    .acc-card.open .acc-body { display: block; }
+    .acc-card.open .acc-chev { transform: rotate(180deg); }
+    .acc-chev { transition: transform 0.2s ease; }
+
+    @media (min-width: 1024px) {
+      .acc-body { display: block !important; }
+      .acc-chev { display: none !important; }
+      .acc-toggle { cursor: default !important; }
+    }
+
+    /* Adaptive Modal / Bottom Sheet */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.48);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .sheet-backdrop.show { display: flex; }
+
+    .sheet-panel {
+      width: 100%;
+      max-width: 460px;
+      background: #FFFFFF;
+      border-radius: 1.25rem 1.25rem 0 0;
+      padding: 1rem 1rem calc(1.25rem + env(safe-area-inset-bottom));
+      animation: sheetUp 0.2s ease-out;
+    }
+
+    @media (min-width: 1024px) {
+      .sheet-backdrop { align-items: center; padding: 1rem; }
+      .sheet-panel { border-radius: 1rem; padding: 1.25rem; }
+      .sheet-handle { display: none; }
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(24px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(5.2rem + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      z-index: 70;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+    @media (min-width: 1024px) {
+      .toast {
+        left: auto;
+        right: 1.5rem;
+        bottom: 1.5rem;
+        transform: translateY(20px);
+      }
+      .toast.show { transform: translateY(0); }
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .safe-bottom-pad {
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    }
+    @media (min-width: 1024px) {
+      .safe-bottom-pad { padding-bottom: 2.5rem; }
+    }
+
+    .bnav-safe {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    @media print {
+      body { background: #FFFFFF !important; }
+      .no-print { display: none !important; }
+      .screen { display: block !important; page-break-after: always; }
+      .screen:last-of-type { page-break-after: auto; }
+      .acc-body { display: block !important; }
+      .safe-bottom-pad { padding-bottom: 0 !important; }
+      .f-input { border: 1px solid #94A3B8 !important; font-size: 11px !important; }
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- ==================== DESKTOP SIDEBAR RAIL (PC ONLY) ==================== -->
+    <aside class="no-print hidden lg:flex lg:flex-col lg:w-72 lg:shrink-0 bg-white border-r border-slate-200 lg:sticky lg:top-0 lg:h-screen">
+      <!-- Brand -->
+      <div class="p-5 border-b border-slate-200 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl brand-bg text-white font-extrabold text-sm flex items-center justify-center shrink-0">
+          BI
+        </div>
+        <div class="min-w-0">
+          <div class="text-sm font-bold brand-text truncate">E-LKPD Cerpen</div>
+          <div class="text-[11px] text-slate-500 truncate">SMA/SMK/MA · Fase F (Kelas XI)</div>
+        </div>
+      </div>
+
+      <!-- Progress Card -->
+      <div class="px-5 pt-4 pb-3">
+        <div class="rounded-xl tint-bg border border-slate-200 p-3 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-700">Progres Pengisian</span>
+            <span id="sideProgressText" class="font-bold brand-text tabular-nums">0%</span>
+          </div>
+          <div class="h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div id="sideProgressBar" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <div class="text-[11px] text-emerald-700 font-medium">● Tersimpan otomatis</div>
+        </div>
+      </div>
+
+      <!-- Sidebar Navigation -->
+      <nav class="flex-1 px-3 py-2 space-y-1 overflow-y-auto" aria-label="Navigasi Utama PC">
+        <button type="button" data-nav="scr-home" class="snav-btn active w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-semibold leading-tight">Beranda &amp; Materi</div>
+            <div class="snav-sub text-[11px] text-slate-500 truncate">Identitas, CP, Pemantik</div>
+          </div>
+        </button>
+
+        <button type="button" data-nav="scr-intrinsik" class="snav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-semibold leading-tight">Unsur Intrinsik</div>
+            <div class="snav-sub text-[11px] text-slate-500 truncate">Tahap 1 · Memahami</div>
+          </div>
+          <span id="sideIntrCount" class="text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 tabular-nums">0/7</span>
+        </button>
+
+        <button type="button" data-nav="scr-nilai" class="snav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-semibold leading-tight">Nilai &amp; Struktur</div>
+            <div class="snav-sub text-[11px] text-slate-500 truncate">Tahap 1 &amp; 2 · Kolaborasi</div>
+          </div>
+          <span id="sideNilaiCount" class="text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 tabular-nums">0/5</span>
+        </button>
+
+        <button type="button" data-nav="scr-menulis" class="snav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-semibold leading-tight">Menulis Cerpen</div>
+            <div class="snav-sub text-[11px] text-slate-500 truncate">Tahap 2 · Mengaplikasi</div>
+          </div>
+        </button>
+
+        <button type="button" data-nav="scr-refleksi" class="snav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-semibold leading-tight">Refleksi &amp; Rubrik</div>
+            <div class="snav-sub text-[11px] text-slate-500 truncate">Tahap 3 · Asesmen Formatif</div>
+          </div>
+        </button>
+      </nav>
+
+      <!-- Desktop Sidebar Actions -->
+      <div class="p-4 border-t border-slate-200 space-y-2">
+        <button id="btnPrintSide" type="button" class="w-full py-2.5 rounded-xl brand-bg brand-bg-dark text-white text-xs font-bold transition">
+          Cetak / Simpan PDF
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnExportSide" type="button" class="py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+            Ekspor JSON
+          </button>
+          <label class="py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold text-center cursor-pointer transition">
+            Impor JSON
+            <input id="inputImportSide" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+        <button id="btnResetSide" type="button" class="w-full py-1.5 rounded-lg text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">
+          Reset Semua Isian
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==================== MOBILE STICKY TOP APP BAR (< 1024px) ==================== -->
+    <header class="no-print lg:hidden sticky top-0 z-40 brand-bg text-white px-4 py-3 shadow-md flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div id="topTitle" class="text-base font-bold leading-tight truncate">E-LKPD Cerpen</div>
+        <div id="topSubtitle" class="text-[11px] text-teal-100 truncate">SMA Fase F · Tersimpan otomatis</div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="relative w-9 h-9 flex items-center justify-center" title="Progres Pengisian">
+          <svg class="w-9 h-9 -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
+            <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="3.2" />
+            <circle id="ringCircle" cx="18" cy="18" r="15" fill="none" stroke="#FBBF24" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="94.25" />
+          </svg>
+          <span id="ringText" class="absolute text-[9px] font-bold tabular-nums">0%</span>
+        </div>
+
+        <button id="btnOpenMenu" type="button" aria-label="Menu Lainnya" class="w-10 h-10 rounded-full hover:bg-white/15 active:bg-white/25 flex items-center justify-center transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="12" cy="5" r="2" />
+            <circle cx="12" cy="12" r="2" />
+            <circle cx="12" cy="19" r="2" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <main class="flex-1 safe-bottom-pad">
+      <div class="max-w-4xl mx-auto p-4 lg:p-8 space-y-5">
+
+        <!-- ==================== SCREEN 1: BERANDA / IDENTITAS & MATERI ==================== -->
+        <section id="scr-home" class="screen active space-y-4 lg:space-y-6">
+          <!-- Hero Banner -->
+          <div class="rounded-2xl p-5 lg:p-7 text-white shadow-sm border-b-4 border-amber-500" style="background: linear-gradient(135deg, #0F4C5C 0%, #167288 100%);">
+            <div class="inline-block text-[10px] lg:text-[11px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-200 px-2.5 py-1 rounded-full mb-2">
+              Bahasa Indonesia · SMA / SMK / MA · Kelas XI / Fase F
+            </div>
+            <h1 class="text-xl lg:text-3xl font-extrabold leading-snug">E-LKPD Cerita Pendek (Cerpen)</h1>
+            <p class="text-xs lg:text-sm text-teal-100 mt-1 leading-relaxed">
+              Kurikulum Merdeka · Pendekatan Pembelajaran Mendalam (Permendikdasmen No. 13 Tahun 2025)
+            </p>
+            <div class="mt-3 flex flex-wrap gap-1.5">
+              <span class="text-[10px] lg:text-xs font-semibold bg-white/15 px-2.5 py-0.5 rounded-full">Penalaran Kritis</span>
+              <span class="text-[10px] lg:text-xs font-semibold bg-white/15 px-2.5 py-0.5 rounded-full">Kreativitas</span>
+              <span class="text-[10px] lg:text-xs font-semibold bg-white/15 px-2.5 py-0.5 rounded-full">Kolaborasi</span>
+              <span class="text-[10px] lg:text-xs font-semibold bg-white/15 px-2.5 py-0.5 rounded-full">Komunikasi</span>
+              <span class="text-[10px] lg:text-xs font-semibold bg-white/15 px-2.5 py-0.5 rounded-full">Kemandirian</span>
+            </div>
+          </div>
+
+          <!-- A. Identitas -->
+          <div class="bg-white rounded-2xl p-4 lg:p-6 shadow-sm border border-slate-200/80 space-y-3.5">
+            <h2 class="text-sm lg:text-base font-bold brand-text pb-1.5 border-b border-slate-100">A. Identitas Pembelajaran &amp; Peserta Didik</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+              <div>
+                <label for="idSekolah" class="block text-xs font-semibold text-slate-600 mb-1">Satuan Pendidikan</label>
+                <input id="idSekolah" data-field="idSekolah" type="text" placeholder="Contoh: SMAN 1 ..." class="f-input" />
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="idKelas" class="block text-xs font-semibold text-slate-600 mb-1">Kelas / Fase</label>
+                  <input id="idKelas" data-field="idKelas" type="text" value="Kelas XI / Fase F" class="f-input" />
+                </div>
+                <div>
+                  <label for="idSemester" class="block text-xs font-semibold text-slate-600 mb-1">Semester</label>
+                  <select id="idSemester" data-field="idSemester" class="f-input">
+                    <option value="">Pilih</option>
+                    <option value="Ganjil">Ganjil</option>
+                    <option value="Genap">Genap</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label for="idAlokasi" class="block text-xs font-semibold text-slate-600 mb-1">Alokasi Waktu</label>
+                <input id="idAlokasi" data-field="idAlokasi" type="text" placeholder="Mis. 2 × 45 Menit atau 2 Pertemuan" class="f-input" />
+              </div>
+              <div>
+                <label for="idGuru" class="block text-xs font-semibold text-slate-600 mb-1">Guru Pengampu</label>
+                <input id="idGuru" data-field="idGuru" type="text" placeholder="Nama Guru Mata Pelajaran" class="f-input" />
+              </div>
+              <div>
+                <label for="idNama" class="block text-xs font-semibold text-slate-600 mb-1">Nama Peserta Didik / Kelompok</label>
+                <input id="idNama" data-field="idNama" type="text" placeholder="Nama lengkap / anggota kelompok" class="f-input" />
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="idAbsen" class="block text-xs font-semibold text-slate-600 mb-1">No. Absen / Kelas</label>
+                  <input id="idAbsen" data-field="idAbsen" type="text" placeholder="14 / XI-2" class="f-input" />
+                </div>
+                <div>
+                  <label for="idTanggal" class="block text-xs font-semibold text-slate-600 mb-1">Tanggal</label>
+                  <input id="idTanggal" data-field="idTanggal" type="date" class="f-input" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- B. CP & Tujuan -->
+          <div class="bg-white rounded-2xl p-4 lg:p-6 shadow-sm border border-slate-200/80 space-y-3">
+            <h2 class="text-sm lg:text-base font-bold brand-text pb-1.5 border-b border-slate-100">B. Capaian &amp; Tujuan Pembelajaran</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+              <div class="text-xs lg:text-sm text-slate-700 leading-relaxed bg-slate-50 rounded-xl p-4 border border-slate-200">
+                <div class="font-bold brand-text mb-1 uppercase text-[11px] tracking-wide">Capaian Pembelajaran (CP Fase F)</div>
+                Peserta didik mampu menginterpretasi dan mengevaluasi gagasan serta nilai dalam teks sastra (cerpen) untuk menemukan makna tersurat dan tersirat, serta menulis cerpen secara kreatif sesuai struktur dan kaidah kebahasaan.
+              </div>
+              <div class="text-xs lg:text-sm text-slate-700 leading-relaxed bg-slate-50 rounded-xl p-4 border border-slate-200">
+                <div class="font-bold brand-text mb-1 uppercase text-[11px] tracking-wide">Tujuan Pembelajaran</div>
+                <ol class="list-decimal pl-5 space-y-1">
+                  <li>Menganalisis unsur intrinsik dan nilai kehidupan cerpen disertai bukti kutipan.</li>
+                  <li>Memetakan struktur cerpen dan merancang ide alih wahana kreatif.</li>
+                  <li>Menulis kerangka serta draf pembuka cerpen orisinal.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+
+          <!-- C. Pertanyaan Pemantik -->
+          <div class="bg-amber-50 rounded-2xl p-4 lg:p-5 border border-amber-200 space-y-2.5">
+            <div class="text-xs font-bold uppercase tracking-wide text-amber-800">C. Pertanyaan Pemantik</div>
+            <p class="text-xs lg:text-sm text-slate-700 leading-relaxed">
+              1) Cerita pendek apa yang paling membekas di ingatanmu?<br />
+              2) Jika kisah hidupmu hari ini dijadikan cerpen, konflik kecil apa yang menarik untuk diceritakan?
+            </p>
+            <textarea data-field="pemantikJawab" rows="2" placeholder="Ketik jawaban singkat awalmu..." class="f-input"></textarea>
+          </div>
+
+          <!-- D. Ringkasan Materi -->
+          <div class="bg-white rounded-2xl p-4 lg:p-6 shadow-sm border border-slate-200/80 space-y-3">
+            <h2 class="text-sm lg:text-base font-bold brand-text pb-1.5 border-b border-slate-100">D. Ringkasan Materi Esensial</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 text-xs lg:text-sm text-slate-700">
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="font-bold brand-text mb-1">Unsur Intrinsik</div>
+                Tema, tokoh &amp; penokohan, alur, latar, sudut pandang, gaya bahasa, dan amanat.
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="font-bold brand-text mb-1">Unsur Ekstrinsik</div>
+                Latar sosial-budaya pengarang serta nilai moral, religius, sosial, dan budaya.
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="font-bold brand-text mb-1">Struktur Cerpen</div>
+                Orientasi → Komplikasi → Evaluasi/Klimaks → Resolusi.
+              </div>
+            </div>
+          </div>
+
+          <div class="no-print flex justify-end">
+            <button type="button" data-goto="scr-intrinsik" class="w-full lg:w-auto px-6 py-3.5 lg:py-2.5 rounded-xl brand-bg brand-bg-dark text-white text-sm font-bold shadow-sm transition">
+              Mulai Tahap 1: Unsur Intrinsik →
+            </button>
+          </div>
+        </section>
+
+        <!-- ==================== SCREEN 2: UNSUR INTRINSIK ==================== -->
+        <section id="scr-intrinsik" class="screen space-y-4">
+          <div class="bg-white rounded-2xl p-4 lg:p-6 shadow-sm border border-slate-200/80 space-y-3">
+            <div>
+              <div class="text-[10px] lg:text-xs font-bold uppercase tracking-wider accent-text">Tahap 1 · Memahami</div>
+              <h2 class="text-base lg:text-xl font-bold brand-text">Aktivitas 1: Identitas Cerpen &amp; Unsur Intrinsik</h2>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+              <input data-field="cerpenJudul" type="text" placeholder="Judul cerpen" class="f-input" />
+              <input data-field="cerpenPengarang" type="text" placeholder="Nama pengarang" class="f-input" />
+              <input data-field="cerpenSumber" type="text" placeholder="Sumber / media / tahun terbit" class="f-input" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-xs font-bold uppercase tracking-wide text-slate-600">7 Unsur Intrinsik</h3>
+            <span id="intrDoneCount" class="text-xs font-bold brand-text tabular-nums">0/7 selesai</span>
+          </div>
+
+          <div id="intrinsikAccordion" class="space-y-3"></div>
+
+          <div class="no-print pt-1 grid grid-cols-2 lg:flex lg:justify-between gap-2.5">
+            <button type="button" data-goto="scr-home" class="px-5 py-3 lg:py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold">
+              ← Beranda
+            </button>
+            <button type="button" data-goto="scr-nilai" class="px-5 py-3 lg:py-2.5 rounded-xl brand-bg brand-bg-dark text-white text-sm font-bold">
+              Nilai &amp; Struktur →
+            </button>
+          </div>
+        </section>
+
+        <!-- ==================== SCREEN 3: NILAI & STRUKTUR ==================== -->
+        <section id="scr-nilai" class="screen space-y-4 lg:space-y-5">
+          <div class="flex items-center justify-between px-1">
+            <div>
+              <div class="text-[10px] lg:text-xs font-bold uppercase tracking-wider accent-text">Tahap 1 &amp; 2 · Memahami &amp; Mengaplikasi</div>
+              <h2 class="text-base lg:text-xl font-bold brand-text">Aktivitas 2: Nilai Kehidupan &amp; Ekstrinsik</h2>
+            </div>
+            <span id="nilaiDoneCount" class="text-xs font-bold brand-text tabular-nums">0/5 selesai</span>
+          </div>
+
+          <div id="nilaiAccordion" class="space-y-3"></div>
+
+          <!-- Pertanyaan Bermakna -->
+          <div class="bg-white rounded-2xl p-4 lg:p-6 shadow-sm border border-slate-200/80 space-y-3.5">
+            <h3 class="text-sm lg:text-base font-bold brand-text">Pertanyaan Pemahaman Bermakna</h3>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">1. Apakah konflik cerpen sering dialami remaja/masyarakat saat ini? Jelaskan.</label>
+                <textarea data-field="tanya1" rows="3" placeholder="Tulis tanggapan kritismu..." class="f-input"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">2. Apakah cara bercerita pengarang membuatmu ikut merasakan emosi tokoh? Mengapa?</label>
+                <textarea data-field="tanya2" rows="3" placeholder="Jelaskan alasanmu..." class="f-input"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Peta Struktur -->
+          <div class="bg-white rounded-2xl p-4 lg:p-6 shadow-sm border border-slate-200/80 space-y-3.5">
+            <h3 class="text-sm lg:text-base font-bold brand-text">Aktivitas 3: Peta Struktur (Berkelompok)</h3>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <label class="block text-xs font-bold brand-text mb-1">1. Orientasi <span class="font-normal italic text-slate-500">(pengenalan)</span></label>
+                <textarea data-field="strOrientasi" rows="2" placeholder="Ringkas bagian pembuka..." class="f-input"></textarea>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <label class="block text-xs font-bold brand-text mb-1">2. Komplikasi <span class="font-normal italic text-slate-500">(awal masalah)</span></label>
+                <textarea data-field="strKomplikasi" rows="2" placeholder="Ringkas awal konflik..." class="f-input"></textarea>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <label class="block text-xs font-bold text-amber-700 mb-1">3. Evaluasi / Klimaks <span class="font-normal italic text-slate-500">(puncak)</span></label>
+                <textarea data-field="strKlimaks" rows="2" placeholder="Ringkas puncak ketegangan..." class="f-input"></textarea>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <label class="block text-xs font-bold text-emerald-700 mb-1">4. Resolusi <span class="font-normal italic text-slate-500">(penyelesaian)</span></label>
+                <textarea data-field="strResolusi" rows="2" placeholder="Ringkas akhir cerita..." class="f-input"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ide Alih Wahana -->
+          <div class="bg-white rounded-2xl p-4 lg:p-6 shadow-sm border-2 border-dashed border-slate-300 space-y-3">
+            <h3 class="text-sm lg:text-base font-bold brand-text">Pilih Ide Alih Wahana Kreatif</h3>
+            <div id="alihWahanaChips" class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+              <button type="button" data-wahana="Poster Ulasan" class="chip-btn min-h-[44px] rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 px-2 transition">Poster Ulasan</button>
+              <button type="button" data-wahana="Komik 4 Panel" class="chip-btn min-h-[44px] rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 px-2 transition">Komik 4 Panel</button>
+              <button type="button" data-wahana="Podcast Resensi" class="chip-btn min-h-[44px] rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 px-2 transition">Podcast Resensi</button>
+              <button type="button" data-wahana="Monolog Singkat" class="chip-btn min-h-[44px] rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 px-2 transition">Monolog Singkat</button>
+            </div>
+            <textarea data-field="alihWahanaKonsep" rows="2" placeholder="Konsep singkat alih wahana kelompok..." class="f-input"></textarea>
+          </div>
+
+          <div class="no-print pt-1 grid grid-cols-2 lg:flex lg:justify-between gap-2.5">
+            <button type="button" data-goto="scr-intrinsik" class="px-5 py-3 lg:py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold">
+              ← Intrinsik
+            </button>
+            <button type="button" data-goto="scr-menulis" class="px-5 py-3 lg:py-2.5 rounded-xl brand-bg brand-bg-dark text-white text-sm font-bold">
+              Menulis →
+            </button>
+          </div>
+        </section>
+
+        <!-- ==================== SCREEN 4: MENULIS CERPEN ==================== -->
+        <section id="scr-menulis" class="screen space-y-4 lg:space-y-5">
+          <div class="bg-white rounded-2xl p-4 lg:p-6 shadow-sm border border-slate-200/80 space-y-3.5">
+            <div>
+              <div class="text-[10px] lg:text-xs font-bold uppercase tracking-wider accent-text">Tahap 2 · Mengaplikasi</div>
+              <h2 class="text-base lg:text-xl font-bold brand-text">Aktivitas 4: Kerangka Cerpen Orisinal</h2>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              <div class="lg:col-span-2">
+                <input data-field="cJudul" type="text" placeholder="Judul sementara" class="f-input" />
+              </div>
+              <textarea data-field="cTema" rows="2" placeholder="Tema & amanat" class="f-input"></textarea>
+              <textarea data-field="cTokoh" rows="2" placeholder="Tokoh utama & watak" class="f-input"></textarea>
+              <textarea data-field="cLatar" rows="2" placeholder="Latar (tempat, waktu & suasana)" class="f-input"></textarea>
+              <textarea data-field="cKonflik" rows="2" placeholder="Konflik utama" class="f-input"></textarea>
+              <textarea data-field="cSudut" rows="2" placeholder="Sudut pandang & majas" class="f-input"></textarea>
+              <textarea data-field="cAlur" rows="2" placeholder="Alur singkat (orientasi → resolusi)" class="f-input"></textarea>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 lg:p-6 shadow-sm border border-slate-200/80 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm lg:text-base font-bold brand-text">Draf Pembuka &amp; Konflik Utama</h3>
+              <span id="wordCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-300 tabular-nums">
+                0 kata
+              </span>
+            </div>
+            <div class="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
+              <div id="wordBar" class="h-full bg-amber-500 rounded-full transition-all duration-200" style="width: 0%;"></div>
+            </div>
+            <div id="wordTargetMsg" class="text-[11px] font-medium text-slate-500">Target: 200–300 kata</div>
+            <textarea id="cDraf" data-field="cDraf" rows="11" placeholder="Mulailah menulis paragraf pembuka cerpenmu di sini..." class="f-input leading-relaxed"></textarea>
+            <p class="text-[11px] text-slate-500">
+              Tip EYD V: Gunakan huruf kapital di awal kalimat &amp; nama diri, serta tanda kutip ganda ("...") untuk dialog.
+            </p>
+          </div>
+
+          <div class="no-print pt-1 grid grid-cols-2 lg:flex lg:justify-between gap-2.5">
+            <button type="button" data-goto="scr-nilai" class="px-5 py-3 lg:py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold">
+              ← Nilai
+            </button>
+            <button type="button" data-goto="scr-refleksi" class="px-5 py-3 lg:py-2.5 rounded-xl brand-bg brand-bg-dark text-white text-sm font-bold">
+              Refleksi →
+            </button>
+          </div>
+        </section>
+
+        <!-- ==================== SCREEN 5: REFLEKSI & RUBRIK ==================== -->
+        <section id="scr-refleksi" class="screen space-y-4 lg:space-y-5">
+          <!-- Refleksi Diri -->
+          <div class="bg-white rounded-2xl p-4 lg:p-6 shadow-sm border border-slate-200/80 space-y-3.5">
+            <div>
+              <div class="text-[10px] lg:text-xs font-bold uppercase tracking-wider accent-text">Tahap 3 · Merefleksi</div>
+              <h2 class="text-base lg:text-xl font-bold brand-text">Refleksi Diri</h2>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Bagian paling menyenangkan saat membaca/menulis cerpen?</label>
+                <textarea data-field="ref1" rows="3" placeholder="Tulis refleksimu..." class="f-input"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Kesulitan terbesar &amp; cara mengatasinya?</label>
+                <textarea data-field="ref2" rows="3" placeholder="Tulis refleksimu..." class="f-input"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nilai baik apa yang ingin kamu terapkan sehari-hari?</label>
+                <textarea data-field="ref3" rows="3" placeholder="Tulis refleksimu..." class="f-input"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Peer Review -->
+          <div class="bg-white rounded-2xl p-4 lg:p-6 shadow-sm border border-slate-200/80 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm lg:text-base font-bold brand-text">Umpan Balik Teman Sebaya</h3>
+              <div class="w-full lg:w-64">
+                <input data-field="peerNama" type="text" placeholder="Nama teman penilai" class="f-input" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              <textarea data-field="peerMenarik" rows="2" placeholder="Hal paling menarik dari cerpen teman..." class="f-input"></textarea>
+              <textarea data-field="peerSaran" rows="2" placeholder="Satu saran perbaikan agar cerita makin hidup..." class="f-input"></textarea>
+            </div>
+          </div>
+
+          <!-- Rubrik Score Banner -->
+          <div class="rounded-2xl p-4 lg:p-5 text-white flex items-center justify-between shadow-sm" style="background: linear-gradient(135deg, #0F4C5C 0%, #146377 100%);">
+            <div>
+              <div class="text-[11px] uppercase tracking-wide text-teal-100 font-semibold">Total Nilai Akhir</div>
+              <div id="scorePredicate" class="text-sm lg:text-base font-bold text-amber-300 mt-0.5">Belum dinilai</div>
+            </div>
+            <div id="finalScore" class="text-3xl lg:text-4xl font-extrabold tabular-nums">0</div>
+          </div>
+
+          <!-- Adaptive Rubric Cards (2-col on PC, 1-col on HP) -->
+          <div id="rubricCards" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></div>
+
+          <!-- Catatan Guru & Tanda Tangan -->
+          <div class="bg-white rounded-2xl p-4 lg:p-6 shadow-sm border border-slate-200/80 space-y-3.5">
+            <h3 class="text-sm lg:text-base font-bold brand-text">Catatan Guru &amp; Pengesahan</h3>
+            <textarea data-field="catatanGuru" rows="2" placeholder="Catatan / umpan balik guru..." class="f-input"></textarea>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-1">
+              <div class="space-y-2.5">
+                <div class="text-xs font-bold text-slate-700 uppercase tracking-wide">Peserta Didik / Ketua Kelompok</div>
+                <input data-field="ttdSiswa" type="text" placeholder="Nama lengkap" class="f-input" />
+                <input data-field="ttdNis" type="text" placeholder="NIS / No. Absen" class="f-input" />
+              </div>
+              <div class="space-y-2.5">
+                <div class="text-xs font-bold text-slate-700 uppercase tracking-wide">Guru Bahasa Indonesia</div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <input data-field="ttdKota" type="text" placeholder="Kota" class="f-input" />
+                  <input data-field="ttdTanggal" type="date" class="f-input" />
+                </div>
+                <input data-field="ttdGuru" type="text" placeholder="Nama guru Bahasa Indonesia" class="f-input" />
+                <input data-field="ttdNip" type="text" placeholder="NIP" class="f-input" />
+              </div>
+            </div>
+          </div>
+
+          <div class="no-print flex justify-between gap-2.5">
+            <button type="button" data-goto="scr-menulis" class="px-5 py-3 lg:py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold">
+              ← Menulis
+            </button>
+            <button id="btnPrintBottom" type="button" class="flex-1 lg:flex-none px-6 py-3 lg:py-2.5 rounded-xl brand-bg brand-bg-dark text-white text-sm font-bold shadow-sm">
+              Cetak / Simpan PDF
+            </button>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== MOBILE FIXED BOTTOM NAV (< 1024px) ==================== -->
+  <nav class="no-print lg:hidden bnav-safe fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 shadow-[0_-2px_12px_rgba(15,23,42,0.06)] grid grid-cols-5" aria-label="Navigasi Bawah HP">
+    <button type="button" data-nav="scr-home" class="bnav-btn active flex flex-col items-center justify-center gap-0.5 py-1.5">
+      <span class="nav-pill px-3 py-1 rounded-full">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </span>
+      <span class="text-[10px] font-semibold">Beranda</span>
+    </button>
+    <button type="button" data-nav="scr-intrinsik" class="bnav-btn flex flex-col items-center justify-center gap-0.5 py-1.5">
+      <span class="nav-pill px-3 py-1 rounded-full">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </span>
+      <span class="text-[10px] font-semibold">Intrinsik</span>
+    </button>
+    <button type="button" data-nav="scr-nilai" class="bnav-btn flex flex-col items-center justify-center gap-0.5 py-1.5">
+      <span class="nav-pill px-3 py-1 rounded-full">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </span>
+      <span class="text-[10px] font-semibold">Nilai</span>
+    </button>
+    <button type="button" data-nav="scr-menulis" class="bnav-btn flex flex-col items-center justify-center gap-0.5 py-1.5">
+      <span class="nav-pill px-3 py-1 rounded-full">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      </span>
+      <span class="text-[10px] font-semibold">Menulis</span>
+    </button>
+    <button type="button" data-nav="scr-refleksi" class="bnav-btn flex flex-col items-center justify-center gap-0.5 py-1.5">
+      <span class="nav-pill px-3 py-1 rounded-full">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      </span>
+      <span class="text-[10px] font-semibold">Refleksi</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MOBILE OVERFLOW SHEET ==================== -->
+  <div id="menuSheet" class="no-print sheet-backdrop">
+    <div class="sheet-panel space-y-2">
+      <div class="sheet-handle w-10 h-1 bg-slate-300 rounded-full mx-auto mb-2"></div>
+      <div class="text-sm font-bold text-slate-800 px-1 mb-1">Aksi E-LKPD</div>
+      <button id="btnExportSheet" type="button" class="w-full py-3 px-4 rounded-xl bg-slate-50 hover:bg-slate-100 text-left text-sm font-semibold text-slate-800">
+        Ekspor Jawaban (.json)
+      </button>
+      <label class="block w-full py-3 px-4 rounded-xl bg-slate-50 hover:bg-slate-100 text-left text-sm font-semibold text-slate-800 cursor-pointer">
+        Impor Jawaban (.json)
+        <input id="inputImportSheet" type="file" accept=".json,application/json" class="hidden" />
+      </label>
+      <button id="btnPrintSheet" type="button" class="w-full py-3 px-4 rounded-xl bg-slate-50 hover:bg-slate-100 text-left text-sm font-semibold text-slate-800">
+        Cetak / Simpan sebagai PDF
+      </button>
+      <button id="btnAskResetSheet" type="button" class="w-full py-3 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-left text-sm font-semibold text-rose-700">
+        Reset Semua Isian
+      </button>
+      <button id="btnCloseMenu" type="button" class="w-full py-2.5 mt-1 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600">
+        Tutup
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== ADAPTIVE RESET MODAL / SHEET ==================== -->
+  <div id="resetSheet" class="no-print sheet-backdrop">
+    <div class="sheet-panel space-y-3">
+      <div class="sheet-handle w-10 h-1 bg-slate-300 rounded-full mx-auto"></div>
+      <h3 class="text-base font-bold text-slate-900">Reset semua isian?</h3>
+      <p class="text-sm text-slate-600">Seluruh jawaban, draf cerpen, dan skor rubrik yang tersimpan di perangkat ini akan dikosongkan.</p>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="btnCancelReset" type="button" class="py-3 lg:py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700">Batal</button>
+        <button id="btnConfirmReset" type="button" class="py-3 lg:py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">Ya, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="no-print toast bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "elkpd_cerpen_sma_fase_f_v1";
+      const CIRC = 2 * Math.PI * 15;
+
+      const SCREEN_META = {
+        "scr-home": { title: "E-LKPD Cerpen", sub: "SMA Fase F · Tersimpan otomatis" },
+        "scr-intrinsik": { title: "Unsur Intrinsik", sub: "Tahap 1 · Memahami" },
+        "scr-nilai": { title: "Nilai & Struktur", sub: "Tahap 1 & 2 · Kolaborasi" },
+        "scr-menulis": { title: "Menulis Cerpen", sub: "Tahap 2 · Mengaplikasi" },
+        "scr-refleksi": { title: "Refleksi & Rubrik", sub: "Tahap 3 · Asesmen Formatif" }
+      };
+
+      const INTRINSIK_ITEMS = [
+        { id: "tema", label: "Tema", hint: "ide pokok / inti cerita" },
+        { id: "tokoh", label: "Tokoh & Penokohan", hint: "peran, watak & pelukisan" },
+        { id: "alur", label: "Alur / Plot", hint: "maju / mundur / campuran" },
+        { id: "latar", label: "Latar / Setting", hint: "tempat, waktu & suasana" },
+        { id: "sudut", label: "Sudut Pandang", hint: "orang pertama / ketiga" },
+        { id: "bahasa", label: "Gaya Bahasa", hint: "majas / diksi menonjol" },
+        { id: "amanat", label: "Amanat", hint: "pesan moral cerita" }
+      ];
+
+      const NILAI_ITEMS = [
+        { id: "sosbud", label: "Latar Sosial-Budaya" },
+        { id: "moral", label: "Nilai Moral / Etika" },
+        { id: "religius", label: "Nilai Religius / Spiritual" },
+        { id: "sosial", label: "Nilai Sosial / Kepedulian" },
+        { id: "budaya", label: "Nilai Budaya / Tradisi" }
+      ];
+
+      const RUBRIC_ITEMS = [
+        { id: "r1", aspek: "Analisis Unsur Intrinsik & Kutipan", bobot: 30, kriteria: "7 unsur tepat dengan bukti kutipan sesuai." },
+        { id: "r2", aspek: "Kajian Nilai & Tanggapan Kritis", bobot: 20, kriteria: "Nilai teridentifikasi & relevan dengan kehidupan." },
+        { id: "r3", aspek: "Peta Struktur & Ide Alih Wahana", bobot: 15, kriteria: "Struktur runtut & ide kreatif komunikatif." },
+        { id: "r4", aspek: "Kerangka & Draf Cerpen Orisinal", bobot: 25, kriteria: "Ide orisinal, alur logis, sesuai EYD V." },
+        { id: "r5", aspek: "Refleksi & Sikap Belajar", bobot: 10, kriteria: "Refleksi jujur, aktif, dan rapi." }
+      ];
+
+      const DEFAULT_STATE = {
+        fields: { idKelas: "Kelas XI / Fase F" },
+        wahana: "",
+        scores: {}
+      };
+
+      let state = loadState();
+      let toastTimer = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+          const parsed = JSON.parse(raw);
+          return {
+            fields: Object.assign({ idKelas: "Kelas XI / Fase F" }, parsed.fields || {}),
+            wahana: parsed.wahana || "",
+            scores: parsed.scores || {}
+          };
+        } catch (e) {
+          return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage restrictions
+        }
+        updateProgress();
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+      }
+
+      function renderDynamic() {
+        document.getElementById("intrinsikAccordion").innerHTML = INTRINSIK_ITEMS.map((item, idx) => `
+          <div class="acc-card ${idx === 0 ? "open" : ""} bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden" data-acc-group="intr" data-acc-id="${item.id}">
+            <button type="button" class="acc-toggle w-full px-4 py-3.5 lg:py-3 flex items-center justify-between gap-2 text-left active:bg-slate-50">
+              <div class="min-w-0">
+                <div class="text-sm font-bold brand-text flex items-center gap-1.5">
+                  <span>${idx + 1}. ${item.label}</span>
+                  <span class="acc-badge hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">✓</span>
+                </div>
+                <div class="text-xs italic text-slate-500 truncate">${item.hint}</div>
+              </div>
+              <svg class="acc-chev w-5 h-5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="acc-body px-4 pb-4 pt-1 border-t border-slate-100 grid grid-cols-1 lg:grid-cols-12 gap-3">
+              <div class="lg:col-span-7">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Temuan / Penjelasanmu</label>
+                <textarea data-field="intr_${item.id}_temuan" rows="2" placeholder="Tuliskan hasil analisismu..." class="f-input"></textarea>
+              </div>
+              <div class="lg:col-span-5">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Bukti Kutipan Teks</label>
+                <textarea data-field="intr_${item.id}_kutipan" rows="2" placeholder='Mis. "..." (paragraf 3)' class="f-input"></textarea>
+              </div>
+            </div>
+          </div>
+        `).join("");
+
+        document.getElementById("nilaiAccordion").innerHTML = NILAI_ITEMS.map((item, idx) => `
+          <div class="acc-card ${idx === 0 ? "open" : ""} bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden" data-acc-group="nilai" data-acc-id="${item.id}">
+            <button type="button" class="acc-toggle w-full px-4 py-3.5 lg:py-3 flex items-center justify-between gap-2 text-left active:bg-slate-50">
+              <div class="text-sm font-bold brand-text flex items-center gap-1.5">
+                <span>${item.label}</span>
+                <span class="acc-badge hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">✓</span>
+              </div>
+              <svg class="acc-chev w-5 h-5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="acc-body px-4 pb-4 pt-1 border-t border-slate-100 grid grid-cols-1 lg:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Peristiwa dalam Cerpen</label>
+                <textarea data-field="nilai_${item.id}_peristiwa" rows="2" placeholder="Contoh peristiwa..." class="f-input"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Makna bagi Kehidupanku</label>
+                <textarea data-field="nilai_${item.id}_makna" rows="2" placeholder="Kaitkan dengan keseharianmu..." class="f-input"></textarea>
+              </div>
+            </div>
+          </div>
+        `).join("");
+
+        document.getElementById("rubricCards").innerHTML = RUBRIC_ITEMS.map((item) => `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="text-sm font-bold text-slate-800">${item.aspek}</div>
+                <span class="shrink-0 text-xs font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">${item.bobot}%</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">${item.kriteria}</p>
+            </div>
+            <div class="grid grid-cols-4 gap-2">
+              ${[1, 2, 3, 4].map((s) => `
+                <button type="button" data-rubric="${item.id}" data-score="${s}" class="score-btn min-h-[42px] rounded-xl border border-slate-300 bg-white hover:bg-amber-50 text-sm font-semibold text-slate-700 active:scale-95 transition">
+                  ${s}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        `).join("");
+      }
+
+      function hydrate() {
+        document.querySelectorAll("[data-field]").forEach((el) => {
+          const k = el.dataset.field;
+          el.value = state.fields[k] !== undefined ? state.fields[k] : "";
+        });
+        document.querySelectorAll("[data-wahana]").forEach((b) => {
+          b.classList.toggle("selected", b.dataset.wahana === state.wahana);
+        });
+        updateRubric();
+        updateWordCount();
+        updateProgress();
+      }
+
+      function updateWordCount() {
+        const draf = document.getElementById("cDraf");
+        const badge = document.getElementById("wordCountBadge");
+        const bar = document.getElementById("wordBar");
+        const msg = document.getElementById("wordTargetMsg");
+        const text = (draf.value || "").trim();
+        const words = text ? text.split(/\s+/).length : 0;
+
+        badge.textContent = `${words} kata`;
+        bar.style.width = `${Math.min(100, Math.round((words / 250) * 100))}%`;
+
+        badge.className = "text-xs font-bold px-2.5 py-1 rounded-full border tabular-nums ";
+        if (words === 0) {
+          badge.className += "bg-slate-100 text-slate-700 border-slate-300";
+          msg.textContent = "Target: 200–300 kata";
+        } else if (words < 200) {
+          badge.className += "bg-amber-50 text-amber-800 border-amber-300";
+          msg.textContent = `Kurang ${200 - words} kata menuju target`;
+        } else if (words <= 300) {
+          badge.className += "bg-emerald-50 text-emerald-700 border-emerald-300";
+          msg.textContent = "Target 200–300 kata tercapai!";
+        } else {
+          badge.className += "bg-teal-50 text-teal-800 border-teal-300";
+          msg.textContent = "Melebihi 300 kata (sangat baik)";
+        }
+      }
+
+      function updateRubric() {
+        document.querySelectorAll("[data-rubric]").forEach((b) => {
+          b.classList.toggle("selected", Number(state.scores[b.dataset.rubric]) === Number(b.dataset.score));
+        });
+        let total = 0;
+        let count = 0;
+        RUBRIC_ITEMS.forEach((item) => {
+          const s = Number(state.scores[item.id] || 0);
+          if (s > 0) {
+            total += (s / 4) * item.bobot;
+            count++;
+          }
+        });
+        document.getElementById("finalScore").textContent = Number.isInteger(total) ? total : total.toFixed(1);
+        const pred = document.getElementById("scorePredicate");
+        if (count === 0) pred.textContent = "Belum dinilai";
+        else if (total >= 86) pred.textContent = "Sangat Baik";
+        else if (total >= 71) pred.textContent = "Baik";
+        else if (total >= 56) pred.textContent = "Cukup";
+        else pred.textContent = "Perlu Bimbingan";
+      }
+
+      function updateProgress() {
+        const inputs = Array.from(document.querySelectorAll("[data-field]")).filter(
+          (el) => !el.dataset.field.startsWith("ttd") && el.dataset.field !== "catatanGuru"
+        );
+        let filled = 0;
+        inputs.forEach((el) => {
+          if ((el.value || "").trim().length > 0) filled++;
+        });
+        const total = inputs.length + 1;
+        if (state.wahana) filled++;
+        const pct = total > 0 ? Math.min(100, Math.round((filled / total) * 100)) : 0;
+
+        // Mobile ring
+        document.getElementById("ringText").textContent = `${pct}%`;
+        document.getElementById("ringCircle").setAttribute("stroke-dashoffset", String(CIRC * (1 - pct / 100)));
+
+        // Desktop sidebar bar
+        document.getElementById("sideProgressText").textContent = `${pct}%`;
+        document.getElementById("sideProgressBar").style.width = `${pct}%`;
+
+        let intrDone = 0;
+        INTRINSIK_ITEMS.forEach((item) => {
+          const ok = (state.fields[`intr_${item.id}_temuan`] || "").trim().length > 0;
+          if (ok) intrDone++;
+          const badge = document.querySelector(`[data-acc-group="intr"][data-acc-id="${item.id}"] .acc-badge`);
+          if (badge) badge.classList.toggle("hidden", !ok);
+        });
+        document.getElementById("intrDoneCount").textContent = `${intrDone}/7 selesai`;
+        document.getElementById("sideIntrCount").textContent = `${intrDone}/7`;
+
+        let nilaiDone = 0;
+        NILAI_ITEMS.forEach((item) => {
+          const ok = (state.fields[`nilai_${item.id}_peristiwa`] || "").trim().length > 0;
+          if (ok) nilaiDone++;
+          const badge = document.querySelector(`[data-acc-group="nilai"][data-acc-id="${item.id}"] .acc-badge`);
+          if (badge) badge.classList.toggle("hidden", !ok);
+        });
+        document.getElementById("nilaiDoneCount").textContent = `${nilaiDone}/5 selesai`;
+        document.getElementById("sideNilaiCount").textContent = `${nilaiDone}/5`;
+      }
+
+      function switchScreen(scrId) {
+        document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === scrId));
+        document.querySelectorAll("[data-nav]").forEach((b) => b.classList.toggle("active", b.dataset.nav === scrId));
+        const meta = SCREEN_META[scrId];
+        if (meta) {
+          document.getElementById("topTitle").textContent = meta.title;
+          document.getElementById("topSubtitle").textContent = meta.sub;
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function exportJson() {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const nama = (state.fields.idNama || "peserta_didik").trim().replace(/\s+/g, "_").toLowerCase();
+        a.href = url;
+        a.download = `E-LKPD_Cerpen_${nama}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("Jawaban berhasil diekspor ke JSON.");
+      }
+
+      function handleImportFile(inputEl) {
+        const file = inputEl.files && inputEl.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imp = JSON.parse(String(reader.result));
+            state = {
+              fields: Object.assign({}, imp.fields || {}),
+              wahana: imp.wahana || "",
+              scores: imp.scores || {}
+            };
+            saveState();
+            hydrate();
+            showToast("Jawaban berhasil dimuat dari JSON.");
+          } catch (err) {
+            showToast("File JSON tidak valid.");
+          }
+        };
+        reader.readAsText(file);
+        inputEl.value = "";
+      }
+
+      function bindEvents() {
+        document.querySelectorAll("[data-nav]").forEach((b) => {
+          b.addEventListener("click", () => switchScreen(b.dataset.nav));
+        });
+        document.querySelectorAll("[data-goto]").forEach((b) => {
+          b.addEventListener("click", () => switchScreen(b.dataset.goto));
+        });
+
+        document.addEventListener("click", (e) => {
+          const toggle = e.target.closest(".acc-toggle");
+          if (toggle && window.innerWidth < 1024) {
+            toggle.closest(".acc-card").classList.toggle("open");
+          }
+        });
+
+        document.addEventListener("input", (e) => {
+          const el = e.target;
+          if (!el.dataset || !el.dataset.field) return;
+          state.fields[el.dataset.field] = el.value;
+          if (el.id === "cDraf") updateWordCount();
+          saveState();
+        });
+
+        document.addEventListener("change", (e) => {
+          const el = e.target;
+          if (!el.dataset || !el.dataset.field) return;
+          state.fields[el.dataset.field] = el.value;
+          saveState();
+        });
+
+        document.getElementById("alihWahanaChips").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-wahana]");
+          if (!btn) return;
+          state.wahana = state.wahana === btn.dataset.wahana ? "" : btn.dataset.wahana;
+          document.querySelectorAll("[data-wahana]").forEach((b) => {
+            b.classList.toggle("selected", b.dataset.wahana === state.wahana);
+          });
+          saveState();
+          if (state.wahana) showToast(`Dipilih: ${state.wahana}`);
+        });
+
+        document.getElementById("rubricCards").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-rubric]");
+          if (!btn) return;
+          const id = btn.dataset.rubric;
+          const sc = Number(btn.dataset.score);
+          if (Number(state.scores[id]) === sc) delete state.scores[id];
+          else state.scores[id] = sc;
+          updateRubric();
+          saveState();
+        });
+
+        // Sheets / Modals
+        const menuSheet = document.getElementById("menuSheet");
+        const resetSheet = document.getElementById("resetSheet");
+        document.getElementById("btnOpenMenu").addEventListener("click", () => menuSheet.classList.add("show"));
+        document.getElementById("btnCloseMenu").addEventListener("click", () => menuSheet.classList.remove("show"));
+        menuSheet.addEventListener("click", (e) => { if (e.target === menuSheet) menuSheet.classList.remove("show"); });
+
+        document.getElementById("btnAskResetSheet").addEventListener("click", () => {
+          menuSheet.classList.remove("show");
+          resetSheet.classList.add("show");
+        });
+        document.getElementById("btnResetSide").addEventListener("click", () => resetSheet.classList.add("show"));
+        document.getElementById("btnCancelReset").addEventListener("click", () => resetSheet.classList.remove("show"));
+        resetSheet.addEventListener("click", (e) => { if (e.target === resetSheet) resetSheet.classList.remove("show"); });
+        document.getElementById("btnConfirmReset").addEventListener("click", () => {
+          state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          saveState();
+          hydrate();
+          resetSheet.classList.remove("show");
+          showToast("Semua isian telah direset.");
+        });
+
+        // Print
+        document.getElementById("btnPrintSide").addEventListener("click", () => window.print());
+        document.getElementById("btnPrintSheet").addEventListener("click", () => {
+          menuSheet.classList.remove("show");
+          window.print();
+        });
+        document.getElementById("btnPrintBottom").addEventListener("click", () => window.print());
+
+        // Export / Import
+        document.getElementById("btnExportSide").addEventListener("click", exportJson);
+        document.getElementById("btnExportSheet").addEventListener("click", () => {
+          menuSheet.classList.remove("show");
+          exportJson();
+        });
+        document.getElementById("inputImportSide").addEventListener("change", (e) => handleImportFile(e.target));
+        document.getElementById("inputImportSheet").addEventListener("change", (e) => {
+          menuSheet.classList.remove("show");
+          handleImportFile(e.target);
+        });
+      }
+
+      renderDynamic();
+      hydrate();
+      bindEvents();
+    })();
+  </script>
+</body>
+</html>
